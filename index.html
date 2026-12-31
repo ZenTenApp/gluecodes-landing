@@ -32,16 +32,6 @@ class Component extends DCLogic {
   calm() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   data() {
     return [
-      { tab: 'Checkout · wallet', title: 'Pay a web store from a browser wallet', L: 'browser', R: 'ext', shop: true,
-        url: 'northwind.shop/checkout', brand: 'Northwind', brandNote: 'Checkout', item: 'Ceramic mug × 1', price: '12.50', panel: 'Pay with Glue Codes',
-        rApp: 'Wallet', rAcct: 'npub1me…k2f', rInitial: 'W', code: '418207', tag: '482177',
-        done: ['Order paid', '12.50', 'Invoice arrived in a sealed session'], doneR: ['Paid a verified store', 'npub1nw…9xk', 'No address pasted, one approval'], rDone: 'Paid 12.50',
-        cap: 'Done. The wallet only pays the npub it just verified, and the payment address arrived inside the session, sealed under the shared key.' },
-      { tab: 'Remote signer', title: 'Connect a Nostr web client to a signer app', L: 'browser', R: 'phone', shop: false,
-        url: 'client.example/login', brand: 'Client', brandNote: 'Sign in', item: 'Log in with a remote signer', price: 'NIP-46', panel: 'Connect with Glue Codes',
-        rApp: 'Signer', rAcct: 'npub1me…k2f', rInitial: 'S', code: '730554', tag: '190263',
-        done: ['Signed in', 'npub1me…', 'Grant received in the session'], doneR: ['Client authorized', 'npub1cl…4dz', 'You approved exactly this client key'], rDone: 'Connected',
-        cap: 'Done. The signer knows exactly which client key it authorized, with no connection strings copied between devices.' },
       { tab: 'Vending machine', title: 'Pay a vending machine from a phone', L: 'machine', R: 'phone',
         rApp: 'Pay', rAcct: 'npub1me…k2f', rInitial: 'P', code: '205961', tag: '664018',
         done: ['Dispensing', 'B2', 'Paid by a verified customer'], doneR: ['Paid', '2.00', 'Receipt kept on your phone'], rDone: 'Paid 2.00',
@@ -53,7 +43,17 @@ class Component extends DCLogic {
       { tab: 'Meet someone', title: 'Swap npubs with someone you just met', L: 'phone', R: 'phone',
         rApp: 'Sam', rAcct: 'npub1sam…', rInitial: 'S', code: '563128', tag: '801439',
         done: ['Following', '@sam', 'Same npub you saw in person'], doneR: ['Following', '@alex', 'Verified in person'], rDone: 'Following @alex',
-        cap: 'Done. Pure pairing, no session: both apps hand off to a follow or to DMs, with keys they know are real.' }
+        cap: 'Done. Pure pairing, no session: both apps hand off to a follow or to DMs, with keys they know are real.' },
+      { tab: 'Checkout · wallet', title: 'Pay a web store from a browser wallet', L: 'browser', R: 'ext', shop: true,
+        url: 'northwind.shop/checkout', brand: 'Northwind', brandNote: 'Checkout', item: 'Ceramic mug × 1', price: '12.50', panel: 'Pay with Glue Codes',
+        rApp: 'Wallet', rAcct: 'npub1me…k2f', rInitial: 'W', code: '418207', tag: '482177',
+        done: ['Order paid', '12.50', 'Invoice arrived in a sealed session'], doneR: ['Paid a verified store', 'npub1nw…9xk', 'No address pasted, one approval'], rDone: 'Paid 12.50',
+        cap: 'Done. The wallet only pays the npub it just verified, and the payment address arrived inside the session, sealed under the shared key.' },
+      { tab: 'Remote signer', title: 'Connect a Nostr web client to a signer app', L: 'browser', R: 'phone', shop: false,
+        url: 'client.example/login', brand: 'Client', brandNote: 'Sign in', item: 'Log in with a remote signer', price: 'NIP-46', panel: 'Connect with Glue Codes',
+        rApp: 'Signer', rAcct: 'npub1me…k2f', rInitial: 'S', code: '730554', tag: '190263',
+        done: ['Signed in', 'npub1me…', 'Grant received in the session'], doneR: ['Client authorized', 'npub1cl…4dz', 'You approved exactly this client key'], rDone: 'Connected',
+        cap: 'Done. The signer knows exactly which client key it authorized, with no connection strings copied between devices.' }
     ];
   }
   pick(n) { this.clear(); this.setState({ sc: n, phase: 0, typed: '', err: false, lit: 1 }); }
@@ -176,9 +176,9 @@ function tpl(v){with(v){return `
 <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A3A7B0; border: 1px solid #2A2D35; border-radius: 6px; padding: 2px 8px">NIP-NKP</span>
 </div>
 <nav style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 15px">
-<a href="#demo" style="color: #C9CCD2; text-decoration: none">Demo</a>
+<a href="/demo" style="color: #C9CCD2; text-decoration: none">Demo</a>
 <a href="#how" style="color: #C9CCD2; text-decoration: none">How it works</a>
-<a href="#build" style="color: #C9CCD2; text-decoration: none">Implement</a>
+<a href="https://github.com/ZenTenApp/gluecodes-landing/blob/main/NIP-NKP.md" target="_blank" rel="noopener" style="color: #C9CCD2; text-decoration: none">Implement</a>
 </nav>
 </header>
 
@@ -188,8 +188,8 @@ function tpl(v){with(v){return `
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(44px, 6.4vw, 84px); line-height: 1.02; letter-spacing: -0.02em; max-width: 14ch">Pair any two keys with two short numbers.</h1>
 <p style="margin: 28px 0 0; font-size: 20px; color: #C9CCD2; max-width: 640px">Glue Codes lets a checkout page, a vending machine, a door or another person's phone exchange verified npubs and a shared key — over Nostr relays, with no central server, no QR codes and no fingerprints to compare.</p>
 <div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 16px">
-<a href="#build" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; background: #F4B740; color: #1A1405; font-weight: 600; text-decoration: none">Implement NIP-NKP</a>
-<a href="#demo" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; border: 1px solid #3A3E48; color: #ECEDEF; font-weight: 600; text-decoration: none">Try the demo</a>
+<a href="https://github.com/ZenTenApp/gluecodes-landing/blob/main/NIP-NKP.md" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; background: #F4B740; color: #1A1405; font-weight: 600; text-decoration: none">Implement NIP-NKP</a>
+<a href="/demo" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; border: 1px solid #3A3E48; color: #ECEDEF; font-weight: 600; text-decoration: none">Try the demo</a>
 </div>
 </div>
 <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
@@ -440,7 +440,7 @@ ${(features).map((f,$index)=>`
 <div style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600">Read the spec, build a client, pair something.</div>
 <div style="margin-top: 8px; color: #A3A7B0">NIP-NKP is a draft. Parameters are provisional until benchmarked on real phones — feedback welcome.</div>
 </div>
-<a href="#how" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; background: #F4B740; color: #1A1405; font-weight: 600; text-decoration: none">Read NIP-NKP</a>
+<a href="https://github.com/ZenTenApp/gluecodes-landing/blob/main/NIP-NKP.md" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; background: #F4B740; color: #1A1405; font-weight: 600; text-decoration: none">Read NIP-NKP</a>
 </div>
 </div>
 </section>
