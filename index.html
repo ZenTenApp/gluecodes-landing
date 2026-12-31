@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glue Codes — NIP-NKP</title>
+<meta name="description" content="Glue Codes (NIP-NKP): pair any two Nostr keys with two short numbers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0D0E11}
+a{color:#F4B740}a:hover{color:#FFD27A}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #F4B740;outline-offset:3px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word}
+.door.swing{animation:swing .9s ease}@keyframes swing{from{transform:rotateY(0deg)}}.ev{transition:background-color .35s,color .35s}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}.pop{animation:pop .35s ease-out}
+@keyframes drop{from{transform:translateY(-70px) rotate(0deg);opacity:0}}.drop{animation:drop .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pulse{50%{opacity:.25}}.pulse{animation:pulse 1s ease-in-out infinite}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.shake{animation:shake .3s 2}
+@media (prefers-reduced-motion: reduce){.door,.ev{transition:none}.pop,.drop,.pulse,.shake{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>class DCLogic{constructor(props){this.props=props||{};this.state={};}setState(p){Object.assign(this.state,typeof p==='function'?p(this.state):p);paint();}forceUpdate(){paint();}componentWillUnmount(){}}
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sc: 0, phase: 0, typed: '', err: false, lit: 1 }; this.timers = []; }
+  componentWillUnmount() { this.clear(); }
+  clear() { this.timers.forEach((t) => clearTimeout(t)); this.timers = []; }
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+  calm() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  data() {
+    return [
+      { tab: 'Checkout · wallet', title: 'Pay a web store from a browser wallet', L: 'browser', R: 'ext', shop: true,
+        url: 'northwind.shop/checkout', brand: 'Northwind', brandNote: 'Checkout', item: 'Ceramic mug × 1', price: '12.50', panel: 'Pay with Glue Codes',
+        rApp: 'Wallet', rAcct: 'npub1me…k2f', rInitial: 'W', code: '418207', tag: '482177',
+        done: ['Order paid', '12.50', 'Invoice arrived in a sealed session'], doneR: ['Paid a verified store', 'npub1nw…9xk', 'No address pasted, one approval'], rDone: 'Paid 12.50',
+        cap: 'Done. The wallet only pays the npub it just verified, and the payment address arrived inside the session, sealed under the shared key.' },
+      { tab: 'Remote signer', title: 'Connect a Nostr web client to a signer app', L: 'browser', R: 'phone', shop: false,
+        url: 'client.example/login', brand: 'Client', brandNote: 'Sign in', item: 'Log in with a remote signer', price: 'NIP-46', panel: 'Connect with Glue Codes',
+        rApp: 'Signer', rAcct: 'npub1me…k2f', rInitial: 'S', code: '730554', tag: '190263',
+        done: ['Signed in', 'npub1me…', 'Grant received in the session'], doneR: ['Client authorized', 'npub1cl…4dz', 'You approved exactly this client key'], rDone: 'Connected',
+        cap: 'Done. The signer knows exactly which client key it authorized, with no connection strings copied between devices.' },
+      { tab: 'Vending machine', title: 'Pay a vending machine from a phone', L: 'machine', R: 'phone',
+        rApp: 'Pay', rAcct: 'npub1me…k2f', rInitial: 'P', code: '205961', tag: '664018',
+        done: ['Dispensing', 'B2', 'Paid by a verified customer'], doneR: ['Paid', '2.00', 'Receipt kept on your phone'], rDone: 'Paid 2.00',
+        cap: 'Done. Anyone could read the code off the machine’s screen; that is fine, it is public. Only the check number proves who is paying.' },
+      { tab: 'Door access', title: 'Open an authorized door', L: 'door', R: 'phone',
+        rApp: 'Access', rAcct: 'npub1me…k2f', rInitial: 'K', code: '884310', tag: '279504',
+        done: ['Unlocked', 'OPEN', 'Key is on the access list'], doneR: ['Access granted', 'Lab 3', 'Your npub was checked, not a badge'], rDone: 'Door open',
+        cap: 'Done. The door checked the verified npub against its list. Copying the code from across the room gets an attacker nothing.' },
+      { tab: 'Meet someone', title: 'Swap npubs with someone you just met', L: 'phone', R: 'phone',
+        rApp: 'Sam', rAcct: 'npub1sam…', rInitial: 'S', code: '563128', tag: '801439',
+        done: ['Following', '@sam', 'Same npub you saw in person'], doneR: ['Following', '@alex', 'Verified in person'], rDone: 'Following @alex',
+        cap: 'Done. Pure pairing, no session: both apps hand off to a follow or to DMs, with keys they know are real.' }
+    ];
+  }
+  pick(n) { this.clear(); this.setState({ sc: n, phase: 0, typed: '', err: false, lit: 1 }); }
+  complete() {
+    const p = this.state.phase, quick = this.calm();
+    if (p === 0) {
+      this.setState({ phase: 1, typed: '', lit: 1 });
+      if (quick) { this.setState({ phase: 2, lit: 3 }); return; }
+      this.later(500, () => this.setState({ lit: 2 }));
+      this.later(1000, () => this.setState({ lit: 3 }));
+      this.later(1500, () => this.setState({ phase: 2 }));
+    } else if (p === 2) {
+      this.setState({ phase: 3, typed: '', lit: 3 });
+      if (quick) { this.setState({ phase: 4, lit: 5 }); return; }
+      this.later(450, () => this.setState({ lit: 4 }));
+      this.later(900, () => this.setState({ lit: 5 }));
+      this.later(1250, () => this.setState({ phase: 4 }));
+    }
+  }
+  press(key) {
+    const st = this.state;
+    if ((st.phase !== 0 && st.phase !== 2) || st.err) return;
+    if (key === 'del') { this.setState({ typed: st.typed.slice(0, -1) }); return; }
+    if (key === 'clr') { this.setState({ typed: '' }); return; }
+    const t = (st.typed + key).slice(0, 6);
+    const s = this.data()[st.sc], target = st.phase === 0 ? s.code : s.tag;
+    if (t.length < 6) { this.setState({ typed: t }); return; }
+    if (t === target) { this.setState({ typed: t }); this.later(250, () => this.complete()); }
+    else { this.setState({ typed: t, err: true }); this.later(900, () => this.setState({ typed: '', err: false })); }
+  }
+  renderVals() {
+    const S = this.data(), st = this.state, s = S[st.sc], p = st.phase;
+    const A = '#F4B740', W = '#ECEDEF', G = '#7FD1A8', dim = '#5B606B';
+    const fmt = (d) => d.length === 6 && p !== 2 && p !== 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d.slice(0, 2) + '-' + d.slice(2, 4) + '-' + d.slice(4);
+    const code = s.code.slice(0, 2) + '-' + s.code.slice(2, 4) + '-' + s.code.slice(4), tag = s.tag.slice(0, 2) + '-' + s.tag.slice(2, 4) + '-' + s.tag.slice(4);
+    const I = [
+      ['Read this code aloud', code, 'Commitment posted, waiting for someone to join', W, '#16181D'],
+      ['Someone joined', code, 'Revealing my share…', dim, '#8B909A'],
+      ['Read the check number', tag, 'Same number on both sides means same key', A, '#8A5A00'],
+      ['Checking identities…', tag, 'Sealed identity proofs crossing', dim, '#8B909A'],
+      [s.done[0], s.done[1], s.done[2], G, '#1F7A4D']
+    ][p];
+    const Rr = [
+      ['Type the code you hear', ''], ['Joining the meeting point', 'Posting my share…'],
+      ['Type the check number', ''], ['Proving who I am', 'Signing one event…'], [s.doneR[0], '']
+    ][p];
+    const caps = [
+      'Tap the code into the device on the right, or press Type it for me. The left side has posted only a hash of its share so far.',
+      'Both devices derive the same meeting point. The right side posts its share, then the left side reveals its own. Both now hold the same key.',
+      'The check number is a fingerprint of that key. Type it in: if it matches, both devices provably hold the same key, in both directions.',
+      'Each side signs one event with its real key and seals it under the shared key.',
+      s.cap
+    ];
+    const target = p === 2 ? s.tag : s.code;
+    const shown = p === 1 ? s.code : p === 3 ? s.tag : st.typed;
+    const ring = st.err ? '#B42318' : p === 2 ? '#8A5A00' : p === 1 || p === 3 ? '#1F7A4D' : '#C4C4BE';
+    const keyList = ['1','2','3','4','5','6','7','8','9','clr','0','del'];
+    const evs = [['msg 1 · commit', 'L'], ['msg 2 · share', 'R'], ['msg 3 · reveal', 'L'], ['msg 4 · id', 'R'], ['msg 5 · id', 'L']];
+    const slots = ['A1','A2','A3','B1','B2','B3','C1','C2','C3','D1','D2','D3'];
+    const cols = ['#D97757','#E9C46A','#8AB6D6','#B5C99A','#F4B740','#C6A0D9','#E07A5F','#81B29A','#F2CC8F','#9DB4C0','#E5989B','#A8DADC'];
+    const inputPhase = p === 0 || p === 2;
+    const activeIdx = [0, 1, 2, 2, 3][p];
+    const isPhoneR = s.R === 'phone';
+    return {
+      scenarios: S.map((x, n) => ({ tab: x.tab, selected: n === st.sc ? 'true' : 'false', pick: () => this.pick(n),
+        bg: n === st.sc ? '#ECEDEF' : 'transparent', fg: n === st.sc ? '#0D0E11' : '#C9CCD2',
+        bd: n === st.sc ? '#ECEDEF' : '#3A3E48', fw: n === st.sc ? '600' : '500' })),
+      tracker: ['1 · Code', '2 · Meet', '3 · Check number', '4 · Paired'].map((l, n) => ({ label: l,
+        bg: n === activeIdx ? '#F4B740' : n < activeIdx ? '#24272E' : 'transparent',
+        fg: n === activeIdx ? '#1A1405' : n < activeIdx ? '#ECEDEF' : '#8B909A',
+        bd: n === activeIdx ? '#F4B740' : n < activeIdx ? '#24272E' : '#2A2D35' })),
+      title: s.title,
+      L: { browser: s.L === 'browser', machine: s.L === 'machine', door: s.L === 'door', phone: s.L === 'phone' },
+      R: { ext: s.R === 'ext', phone: isPhoneR },
+      isShop: !!s.shop, isClient: s.L === 'browser' && !s.shop,
+      url: s.url || '', brand: s.brand || '', brandNote: s.brandNote || '', item: s.item || '', price: s.price || '', panelTitle: s.panel || '',
+      iLabel: I[0], iBig: I[1], iSub: I[2], iColor: I[3], iColorL: I[4],
+      done: p === 4,
+      mLabel: p === 4 ? 'Paid' : 'Matched', matchBg: p === 4 ? '#1F7A4D' : p === 2 ? '#F4B740' : '#2A2D35', matchFg: p === 4 ? '#FFFFFF' : p === 2 ? '#1A1405' : '#8B909A',
+      lBtn: p === 4 ? 'Following @sam' : 'Pairing…',
+      slots: slots.map((id, n) => ({ id, color: id === 'B2' && p === 4 ? '#1A1D22' : cols[n], cap: id === 'B2' && p === 4 ? '#1A1D22' : 'rgba(255,255,255,0.45)', ring: id === 'B2' && p >= 2 ? '#7FD1A8' : 'transparent' })),
+      doorT: p === 4 ? 'rotateY(-62deg)' : 'rotateY(0deg)', doorGap: p === 4 ? '#E8D9B5' : '#050607', doorLight: p === 4 ? '#7FD1A8' : p >= 2 ? '#F4B740' : '#5B606B',
+      rApp: s.rApp, rAcct: s.rAcct, rInitial: s.rInitial,
+      rBorder: isPhoneR ? '10px solid #1F2228' : '1px solid #2A2D35', rRadius: isPhoneR ? '40px' : '14px', rPad: isPhoneR ? '14px 18px 22px' : '18px',
+      rLabel: Rr[0], rWait: Rr[1], showWait: p === 1 || p === 3,
+      showBoxes: p !== 4, showKeypad: inputPhase, rErr: st.err, shakeClass: st.err ? 'shake' : '',
+      boxes: [0,1,2,3,4,5].map((i) => ({ ch: shown[i] || '', ring })),
+      keys: keyList.map((k) => ({ label: k === 'del' ? '⌫' : k === 'clr' ? 'Clear' : k, aria: k === 'del' ? 'Delete digit' : k === 'clr' ? 'Clear' : 'Digit ' + k,
+        size: k === 'clr' ? '13px' : '18px', press: () => this.press(k) })),
+      rDoneTitle: s.doneR[0], rDoneBig: s.doneR[1], rDoneSub: s.doneR[2], rBtn: s.rDone,
+      hasSpeech: p === 0 || p === 2, speech: p === 2 ? tag : code,
+      oob: ['read aloud, or shown on a screen', 'the apps meet on the relays', 'read aloud', 'identity proofs cross', 'verified npubs exchanged'][p],
+      events: evs.map(([label, who], n) => ({ label, who: who === 'L' ? '←' : '→',
+        bg: n < st.lit ? '#1F2228' : 'transparent', fg: n < st.lit ? '#ECEDEF' : '#5B606B', dot: n < st.lit ? (n === st.lit - 1 && p !== 4 ? '#F4B740' : '#7FD1A8') : '#2A2D35' })),
+      caption: caps[p],
+      restart: () => this.pick(st.sc),
+      autofill: () => { if (!inputPhase || st.err) return; this.setState({ typed: target }); this.later(300, () => this.complete()); },
+      autoLabel: inputPhase ? 'Type it for me' : p === 4 ? 'Paired' : 'Working…',
+      autoBg: inputPhase ? '#F4B740' : '#24272E', autoFg: inputPhase ? '#1A1405' : '#8B909A',
+      features: [
+        { tag: 'NIP-59', title: 'Gift-wrapped, no metadata', body: 'Seal and wrap are signed by throwaway pairing keys. Real npubs appear only inside proofs sealed under the shared key.' },
+        { tag: 'NIP-07 · NIP-46', title: 'Works with any signer', body: 'One plain signEvent call per pairing. The app does the sealing; the signer never needs to know about NKP.' },
+        { tag: 'kind 1273', title: 'One inner kind', body: 'A t tag gives the step: commit, share, id, extend, session. Nothing lands in anyone’s DM inbox.' },
+        { tag: 'Argon2id', title: 'Expensive to watch', body: 'Deriving every meeting point each minute takes hundreds to thousands of cores. One phone pays ~0.2 s.' },
+        { tag: 'commit → reveal', title: 'No grinding', body: 'Attacker keys are fixed before any number can be computed. A false pairing needs the real peer kept away plus a 1-in-10⁶ guess — and every miss is visible.' },
+        { tag: 'session · handoff', title: 'Then do anything', body: 'Stop at verified npubs, run a short sealed session until session_end, or hand off to DMs, follows, zaps or your own NIP.' }
+      ]
+    };
+  }
+}
+var H=[];function reg(f){H.push(f);return H.length-1;}
+var comp=new Component({}),lastKey=null;
+function tpl(v){with(v){return `
+<div style="background: #0D0E11; color: #ECEDEF; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.55">
+
+<header style="max-width: 1200px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+<div style="display: flex; align-items: center; gap: 12px">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="8" width="16" height="16" rx="5" fill="none" stroke="#F4B740" stroke-width="2.5"></rect><rect x="14" y="8" width="16" height="16" rx="5" fill="none" stroke="#ECEDEF" stroke-width="2.5"></rect></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Glue Codes</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A3A7B0; border: 1px solid #2A2D35; border-radius: 6px; padding: 2px 8px">NIP-NKP</span>
+</div>
+<nav style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 15px">
+<a href="#demo" style="color: #C9CCD2; text-decoration: none">Demo</a>
+<a href="#how" style="color: #C9CCD2; text-decoration: none">How it works</a>
+<a href="#build" style="color: #C9CCD2; text-decoration: none">Implement</a>
+</nav>
+</header>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 72px 32px 88px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 560px; min-width: 0">
+<p style="margin: 0 0 20px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #F4B740; letter-spacing: 0.04em">A Nostr protocol for pairing · draft</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(44px, 6.4vw, 84px); line-height: 1.02; letter-spacing: -0.02em; max-width: 14ch">Pair any two keys with two short numbers.</h1>
+<p style="margin: 28px 0 0; font-size: 20px; color: #C9CCD2; max-width: 640px">Glue Codes lets a checkout page, a vending machine, a door or another person's phone exchange verified npubs and a shared key — over Nostr relays, with no central server, no QR codes and no fingerprints to compare.</p>
+<div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 16px">
+<a href="#build" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; background: #F4B740; color: #1A1405; font-weight: 600; text-decoration: none">Implement NIP-NKP</a>
+<a href="#demo" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; border: 1px solid #3A3E48; color: #ECEDEF; font-weight: 600; text-decoration: none">Try the demo</a>
+</div>
+</div>
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="border: 1px solid #2A2D35; border-radius: 14px; padding: 20px 22px; background: #14161A">
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 600; letter-spacing: 0.06em">41-82-07</div>
+<div style="color: #A3A7B0; font-size: 14px; margin-top: 4px">1 · The code says where to meet</div>
+</div>
+<div style="border: 1px solid #2A2D35; border-radius: 14px; padding: 20px 22px; background: #14161A">
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 600; letter-spacing: 0.06em; color: #F4B740">48-21-77</div>
+<div style="color: #A3A7B0; font-size: 14px; margin-top: 4px">2 · The check number proves it's really them</div>
+</div>
+<div style="border: 1px solid #2A2D35; border-radius: 14px; padding: 20px 22px; background: #14161A">
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 600">npub ⇄ npub</div>
+<div style="color: #A3A7B0; font-size: 14px; margin-top: 4px">3 · Both sides hold each other's verified key</div>
+</div>
+</div>
+</section>
+
+<section id="demo" style="border-top: 1px solid #1F2228; background: #111317">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 32px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1.1; letter-spacing: -0.01em">One flow, anywhere two parties meet</h2>
+<p style="margin: 16px 0 0; color: #C9CCD2; max-width: 640px">Pick a scenario and pair it yourself: read the number on the left, type it on the right. The relay column shows the five messages underneath.</p>
+
+<div role="tablist" aria-label="Scenarios" style="margin-top: 36px; display: flex; flex-wrap: wrap; gap: 10px">
+${(scenarios).map((sc,$index)=>`
+<button role="tab" aria-selected="${sc.selected}" data-h="${reg(sc.pick)}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 15px; background: ${sc.bg}; color: ${sc.fg}; border: 1px solid ${sc.bd}; font-weight: ${sc.fw}">${sc.tab}</button>
+`).join('')}
+</div>
+
+<div style="margin-top: 28px; border: 1px solid #2A2D35; border-radius: 20px; background: #0D0E11; padding: 28px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">${title}</h3>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+${(tracker).map((t,$index)=>`
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: ${t.bg}; color: ${t.fg}; border: 1px solid ${t.bd}">${t.label}</span>
+`).join('')}
+</div>
+</div>
+
+<div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: center; padding: 28px 12px; border-radius: 16px; background-color: #0B0C0F; background-image: radial-gradient(#1C1F25 1px, transparent 1px); background-size: 18px 18px">
+
+<div style="flex: 1 1 380px; min-width: 0; display: flex; justify-content: center">
+${(L.browser)?`
+<div style="width: 100%; max-width: 470px; border: 1px solid #2A2D35; border-radius: 14px; overflow: hidden; background: #F5F5F2; color: #16181D">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #E2E2DD">
+<span style="width: 10px; height: 10px; border-radius: 50%; background: #C4C4BE"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #C4C4BE"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #C4C4BE"></span>
+<span style="margin-left: 10px; flex: 1; display: flex; align-items: center; gap: 6px; background: #F5F5F2; border-radius: 8px; padding: 4px 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4A4F59"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><rect x="1" y="5" width="8" height="6" rx="1.5" fill="#4A4F59"></rect><path d="M3 5V3.5a2 2 0 0 1 4 0V5" fill="none" stroke="#4A4F59" stroke-width="1.4"></path></svg>${url}</span>
+</div>
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">${brand}</span><span style="font-size: 13px; color: #4A4F59">${brandNote}</span></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #DDDDD7; border-radius: 10px; background: #FFFFFF">
+${(isShop)?`<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="8" fill="#EFE6D2"></rect><path d="M11 15h18v13a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z" fill="#D97757"></path><path d="M29 18h3a4 4 0 0 1 0 8h-3" fill="none" stroke="#D97757" stroke-width="3"></path></svg>`:''}
+${(isClient)?`<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="8" fill="#E4E2F0"></rect><circle cx="22" cy="18" r="6" fill="#6E5BA8"></circle><path d="M11 34c2-6 6-9 11-9s9 3 11 9" fill="#6E5BA8"></path></svg>`:''}
+<span style="flex: 1; font-size: 14px">${item}</span><span style="font-weight: 600; font-size: 14px">${price}</span>
+</div>
+<div style="background: #0D0E11; color: #ECEDEF; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px; min-height: 150px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #A3A7B0"><svg width="22" height="16" viewBox="0 0 32 22" aria-hidden="true"><rect x="2" y="3" width="16" height="16" rx="5" fill="none" stroke="#F4B740" stroke-width="2.5"></rect><rect x="14" y="3" width="16" height="16" rx="5" fill="none" stroke="#ECEDEF" stroke-width="2.5"></rect></svg>${panelTitle}</div>
+<div style="font-size: 13px; color: #A3A7B0">${iLabel}</div>
+<div class="${anim}" style="font-family: 'JetBrains Mono', monospace; font-size: 34px; font-weight: 600; letter-spacing: 0.05em; color: ${iColor}">${iBig}</div>
+<div style="font-size: 13px; color: #C9CCD2">${iSub}</div>
+</div>
+</div>
+</div>
+`:''}
+
+${(L.machine)?`
+<div style="width: 370px; max-width: 100%; background: #1B1E24; border: 1px solid #343842; border-radius: 18px; padding: 16px; display: flex; gap: 14px; box-sizing: border-box">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 10px">
+<div style="background: #0F1115; border-radius: 10px; padding: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border: 1px solid #262A31">
+${(slots).map((sl,$index)=>`
+<div style="height: 60px; border-radius: 6px; outline: 2px solid ${sl.ring}; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding-bottom: 3px">
+<span style="width: 26px; height: 36px; border-radius: 6px; background: ${sl.color}; border-top: 5px solid ${sl.cap}; box-sizing: border-box"></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #A3A7B0">${sl.id}</span>
+</div>
+`).join('')}
+</div>
+<div style="height: 52px; background: #08090B; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden">
+${(done)?`<span class="drop" style="width: 26px; height: 36px; border-radius: 6px; background: #F4B740; border-top: 5px solid #FFE3A3; box-sizing: border-box; transform: rotate(90deg)"></span>`:''}
+</div>
+</div>
+<div style="width: 128px; display: flex; flex-direction: column; gap: 10px">
+<div style="background: #050607; border: 1px solid #2A2D35; border-radius: 8px; padding: 10px; min-height: 160px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 11px; color: #A3A7B0">${iLabel}</div>
+<div class="${anim}" style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 600; color: ${iColor}; overflow-wrap: anywhere">${iBig}</div>
+<div style="font-size: 11px; color: #C9CCD2">${iSub}</div>
+</div>
+<span style="padding: 8px; border-radius: 8px; text-align: center; font-size: 12px; font-weight: 600; background: ${matchBg}; color: ${matchFg}">${mLabel}</span>
+<div style="height: 6px; width: 40px; margin: 6px auto 0; border-radius: 3px; background: #0A0B0D"></div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #8B909A; text-align: center">B2 · 2.00</div>
+</div>
+</div>
+`:''}
+
+${(L.door)?`
+<div style="display: flex; gap: 22px; align-items: flex-end; flex-wrap: wrap; justify-content: center; padding: 18px 18px 0; background: #15171B; border-radius: 14px; border-bottom: 6px solid #2A2D35">
+<div style="width: 190px; height: 340px; border: 10px solid #2A2D35; border-bottom: 0; background: ${doorGap}; perspective: 700px; box-sizing: border-box">
+<div class="door ${swing}" style="width: 100%; height: 100%; background: #3A3228; border: 1px solid #4A4034; transform-origin: left center; transform: ${doorT}; display: flex; align-items: center; justify-content: flex-end; padding-right: 16px; box-sizing: border-box">
+<span style="width: 10px; height: 34px; border-radius: 5px; background: #8F8676"></span>
+</div>
+</div>
+<div style="width: 150px; margin-bottom: 120px; background: #1B1E24; border: 1px solid #343842; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #A3A7B0"><span style="width: 10px; height: 10px; border-radius: 50%; background: ${doorLight}"></span>Lab 3</div>
+<div style="background: #050607; border-radius: 8px; padding: 10px; min-height: 120px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 11px; color: #A3A7B0">${iLabel}</div>
+<div class="${anim}" style="font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 600; color: ${iColor}; overflow-wrap: anywhere">${iBig}</div>
+<div style="font-size: 11px; color: #C9CCD2">${iSub}</div>
+</div>
+</div>
+</div>
+`:''}
+
+${(L.phone)?`
+<div style="width: 280px; max-width: 100%; min-height: 540px; border: 10px solid #1F2228; border-radius: 40px; background: #F5F5F2; color: #16181D; padding: 14px 18px 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<div style="width: 84px; height: 20px; border-radius: 10px; background: #1F2228; margin: 0 auto 6px"></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #F4B740; color: #1A1405; display: flex; align-items: center; justify-content: center; font-weight: 700">A</span><div><div style="font-weight: 600; font-size: 15px">Alex</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #4A4F59">npub1alex…</div></div></div>
+<div style="margin-top: 28px; font-size: 13px; color: #4A4F59">${iLabel}</div>
+<div class="${anim}" style="font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 600; color: ${iColorL}; overflow-wrap: anywhere">${iBig}</div>
+<div style="font-size: 13px; color: #2B2F36">${iSub}</div>
+${(done)?`<div class="${anim}" style="margin-top: 10px; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDDDD7"><span style="width: 40px; height: 40px; border-radius: 50%; background: #2B2F36; color: #ECEDEF; display: flex; align-items: center; justify-content: center; font-weight: 700">S</span><div><div style="font-weight: 600">Sam</div><div style="font-size: 12px; color: #1F7A4D">Verified in person</div></div></div>`:''}
+<div style="flex: 1"></div>
+<span style="padding: 12px; border-radius: 12px; text-align: center; font-weight: 600; font-size: 14px; background: ${matchBg}; color: ${matchFg}">${lBtn}</span>
+</div>
+`:''}
+</div>
+
+<div style="flex: 0 0 236px; display: flex; flex-direction: column; gap: 12px">
+<div style="min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px">
+${(hasSpeech)?`
+<div style="font-size: 11px; color: #8B909A; font-family: 'JetBrains Mono', monospace">said aloud</div>
+<div class="${anim}" style="background: #ECEDEF; color: #0D0E11; border-radius: 16px; padding: 10px 16px; font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600">“${speech}”</div>
+`:''}
+</div>
+<div style="font-size: 13px; color: #C9CCD2; text-align: center">${oob}</div>
+<div style="border: 1px dashed #3A3E48; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #0D0E11">
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #A3A7B0; text-align: center">Nostr relays · meeting point</div>
+${(events).map((e,$index)=>`
+<div class="ev" style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: ${e.bg}; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: ${e.fg}">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: ${e.dot}; flex: none"></span><span style="flex: 1">${e.label}</span><span>${e.who}</span>
+</div>
+`).join('')}
+</div>
+</div>
+
+<div style="flex: 1 1 300px; min-width: 0; display: flex; justify-content: center">
+<div style="width: 290px; max-width: 100%; min-height: 540px; border: ${rBorder}; border-radius: ${rRadius}; background: #F5F5F2; color: #16181D; padding: ${rPad}; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+${(R.phone)?`<div style="width: 84px; height: 20px; border-radius: 10px; background: #1F2228; margin: 0 auto 6px"></div>`:''}
+${(R.ext)?`<div style="display: flex; align-items: center; gap: 8px; margin: -18px -18px 6px; padding: 8px 12px; background: #1F2228; border-radius: 14px 14px 0 0; font-size: 12px; color: #A3A7B0"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h3V4a2 2 0 0 1 4 0v2h3v7H3z" fill="none" stroke="#A3A7B0" stroke-width="1.5" stroke-linejoin="round"></path></svg>Extensions<span style="margin-left: auto; padding: 2px 8px; border-radius: 6px; background: #F4B740; color: #1A1405; font-weight: 600">${rApp}</span></div>`:''}
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #2B2F36; color: #ECEDEF; display: flex; align-items: center; justify-content: center; font-weight: 700">${rInitial}</span><div><div style="font-weight: 600; font-size: 15px">${rApp}</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #4A4F59">${rAcct}</div></div></div>
+<div style="margin-top: 8px; font-size: 13px; color: #4A4F59">${rLabel}</div>
+${(showBoxes)?`<div class="${shakeClass}" style="display: flex; gap: 5px">${(boxes).map((b,$index)=>`<span style="flex: 1; height: 44px; border-radius: 8px; border: 2px solid ${b.ring}; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 600">${b.ch}</span>`).join('')}</div>`:''}
+${(rErr)?`<div style="font-size: 13px; color: #B42318">No match. Check the number and try again.</div>`:''}
+${(showWait)?`<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #2B2F36"><span class="pulse" style="width: 8px; height: 8px; border-radius: 50%; background: #8A5A00"></span>${rWait}</div>`:''}
+${(done)?`<div class="${anim}" style="display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDDDD7"><div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #1F7A4D; font-weight: 600"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#1F7A4D"></circle><path d="M4.5 8.2l2.2 2.2 4.6-4.8" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>${rDoneTitle}</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 600">${rDoneBig}</div><div style="font-size: 13px; color: #2B2F36">${rDoneSub}</div></div>`:''}
+<div style="flex: 1"></div>
+${(showKeypad)?`
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+${(keys).map((k,$index)=>`
+<button type="button" aria-label="${k.aria}" data-h="${reg(k.press)}" style="height: 44px; border-radius: 10px; border: 1px solid #DDDDD7; background: #FFFFFF; color: #16181D; font-size: ${k.size}; font-weight: 600">${k.label}</button>
+`).join('')}
+</div>
+`:''}
+${(done)?`<span style="padding: 12px; border-radius: 12px; text-align: center; font-weight: 600; font-size: 14px; background: #1F7A4D; color: #FFFFFF">${rBtn}</span>`:''}
+</div>
+</div>
+</div>
+
+<div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+<p style="margin: 0; flex: 1 1 420px; color: #C9CCD2; font-size: 15px">${caption}</p>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button type="button" data-h="${reg(restart)}" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #3A3E48; background: transparent; color: #ECEDEF">Restart</button>
+<button type="button" data-h="${reg(autofill)}" style="min-height: 44px; padding: 0 22px; border-radius: 10px; border: 0; background: ${autoBg}; color: ${autoFg}; font-weight: 600">${autoLabel}</button>
+</div>
+</div>
+</div>
+<p style="margin: 16px 0 0; font-size: 13px; color: #8B909A">Illustrative mockups with sample values. App and store names are placeholders.</p>
+</div>
+</section>
+
+<section id="how" style="border-top: 1px solid #1F2228">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 32px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1.1">What happens underneath</h2>
+<p style="margin: 16px 0 0; color: #C9CCD2; max-width: 680px">Five gift-wrapped events at a meeting point derived from the code. The code is public; security comes from a Diffie–Hellman key, a commit-before-reveal order and the human check.</p>
+<div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start">
+<pre style="font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.7; background: #14161A; border: 1px solid #2A2D35; border-radius: 16px; padding: 24px; color: #C9CCD2">seed = Argon2id(code ‖ window)      <span style="color: #8B909A">// ~0.2 s on a phone</span>
+MB   = pubkey(HKDF(seed, "nkp-mb"))  <span style="color: #8B909A">// meeting point</span>
+G    = hash_to_curve(HKDF(seed, "nkp-g"))
+
+<span style="color: #F4B740">msg 1</span>  I → MB  commit  SHA-256(I_pub)
+<span style="color: #F4B740">msg 2</span>  R → MB  share   R_pub
+<span style="color: #F4B740">msg 3</span>  I → MB  share   I_pub   <span style="color: #8B909A">// reveal</span>
+        K = i·r·G
+        PairTag = digits(SHA-256(K ‖ I_pub ‖ R_pub ‖ …))
+<span style="color: #F4B740">msg 4</span>  R → MB  id      seal(K, signed inner event)
+<span style="color: #F4B740">msg 5</span>  I → MB  id      seal(K, signed inner event)</pre>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="border: 1px solid #2A2D35; border-radius: 14px; padding: 18px 20px"><div style="font-weight: 600">Code → meeting point</div><div style="color: #A3A7B0; font-size: 15px">Both apps turn the 6-digit code and the current minute into the same throwaway pubkey and gift-wrap events to it.</div></div>
+<div style="border: 1px solid #2A2D35; border-radius: 14px; padding: 18px 20px"><div style="font-weight: 600">Shares → shared key</div><div style="color: #A3A7B0; font-size: 15px">CPace-style Diffie–Hellman on a code-derived generator. The initiator commits before it reveals, so an attacker gets one blind guess.</div></div>
+<div style="border: 1px solid #2A2D35; border-radius: 14px; padding: 18px 20px"><div style="font-weight: 600">Check number → both directions</div><div style="color: #A3A7B0; font-size: 15px">A fingerprint of the shared key: one read-and-type proves both devices hold the same key. Collisions grow it 6 → 8 → 10 → 12.</div></div>
+<div style="border: 1px solid #2A2D35; border-radius: 14px; padding: 18px 20px"><div style="font-weight: 600">Identity proofs → verified npubs</div><div style="color: #A3A7B0; font-size: 15px">Each side signs one inner event with its real key and seals it under the shared key. Then stop, run a short session, or hand off to any NIP.</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="build" style="border-top: 1px solid #1F2228; background: #111317">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 32px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1.1">Built for implementers</h2>
+<p style="margin: 16px 0 0; color: #C9CCD2; max-width: 680px">Plain Nostr primitives, one inner kind, a fixed parameter table. If your app can sign an event and talk to a relay, it can pair.</p>
+<div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+${(features).map((f,$index)=>`
+<div style="border: 1px solid #2A2D35; border-radius: 14px; padding: 22px; background: #0D0E11">
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F4B740">${f.tag}</div>
+<div style="margin-top: 8px; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">${f.title}</div>
+<div style="margin-top: 6px; color: #A3A7B0; font-size: 15px">${f.body}</div>
+</div>
+`).join('')}
+</div>
+
+<div style="margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start">
+<div>
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">The rules that matter</h3>
+<ol style="margin: 16px 0 0; padding-left: 22px; color: #C9CCD2; display: flex; flex-direction: column; gap: 10px">
+<li>Dedupe candidates by value, never by author.</li>
+<li>Enforce commit before reveal on both sides.</li>
+<li>The initiator never chooses between candidates: one → read it, more → abort or ask for the share number.</li>
+<li>"Number heard, no match" is a hard stop, never a retry loop.</li>
+<li>Never authenticate (NIP-42) for NKP traffic; real keys appear only inside sealed proofs.</li>
+</ol>
+</div>
+<pre style="font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.65; background: #0D0E11; border: 1px solid #2A2D35; border-radius: 16px; padding: 22px; color: #C9CCD2"><span style="color: #8B909A">// inner identity event, sealed under K</span>
+{
+  "kind": 1273,
+  "content": "",
+  "tags": [
+    ["t", "id"],
+    ["share_i", "02a1…"],
+    ["share_r", "03f9…"],
+    ["window", "29969100"],
+    ["session_end", "1767193200"]
+  ],
+  "pubkey": "&lt;your real key&gt;",
+  "sig": "…"
+}</pre>
+</div>
+
+<div style="margin-top: 56px; border: 1px solid #3A3E48; border-radius: 20px; padding: 36px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; background: #16181D">
+<div style="flex: 1 1 420px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600">Read the spec, build a client, pair something.</div>
+<div style="margin-top: 8px; color: #A3A7B0">NIP-NKP is a draft. Parameters are provisional until benchmarked on real phones — feedback welcome.</div>
+</div>
+<a href="#how" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; background: #F4B740; color: #1A1405; font-weight: 600; text-decoration: none">Read NIP-NKP</a>
+</div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #1F2228">
+<div style="max-width: 1200px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; color: #8B909A; font-size: 14px">
+<span>Glue Codes · NIP-NKP · provisional inner kind 1273</span>
+<span>No central operator. No accounts. Just two numbers.</span>
+</div>
+</footer>
+</div>
+`;}}
+function paint(){var v=comp.renderVals();var key=(comp.state.sc)+':'+(comp.state.phase);v.anim=key!==lastKey?'pop':'';v.swing=(key!==lastKey&&comp.state.phase===4)?'swing':'';lastKey=key;H=[];var a=document.activeElement,ak=a&&a.getAttribute?a.getAttribute('aria-label'):null;document.getElementById('app').innerHTML=tpl(v);if(ak){var n=document.querySelector('#app [aria-label="'+ak+'"]');if(n)n.focus();}}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-h]');if(t){var f=H[+t.getAttribute('data-h')];if(f)f();}});
+paint();
+</script>
+</body>
+</html>
